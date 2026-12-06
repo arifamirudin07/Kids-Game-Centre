@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Pusat Permainan Ceria</title>
+<title>Pusat Permainan</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -194,7 +194,27 @@ header p{margin:0;font-weight:700;color:var(--mute)}
 @keyframes sh{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
 .pop{animation:pp .5s}
 @keyframes pp{0%{transform:scale(.6);opacity:0}100%{transform:none;opacity:1}}
-@media(max-width:820px){.lob,.cwrap,.dam{grid-template-columns:minmax(0,1fr)}}
+.abj{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:center}
+.wheel{position:relative;max-width:440px;margin:0 auto;aspect-ratio:1}
+.wr{width:100%;height:100%;transition:transform 4s cubic-bezier(.15,.7,.15,1);border-radius:50%;box-shadow:0 0 0 6px var(--line),0 10px 0 6px var(--line)}
+.wr svg{display:block;width:100%;height:100%}
+.pin{position:absolute;left:50%;top:-14px;transform:translateX(-50%);width:0;height:0;border-left:20px solid transparent;border-right:20px solid transparent;border-top:38px solid var(--red);filter:drop-shadow(0 3px 0 var(--line))}
+.lt{width:clamp(120px,18vw,200px);aspect-ratio:1;margin:0 auto;border-radius:28px;background:var(--red);color:#fff;display:grid;place-items:center;font:800 clamp(80px,12vw,140px)/1 "Baloo 2";border:4px solid var(--line);box-shadow:0 8px 0 var(--line)}
+.lt.sm{width:76px;font-size:52px;border-radius:18px;box-shadow:0 4px 0 var(--line);margin:0;flex:none}
+.scroll{overflow-x:auto}
+table.rv{border-collapse:separate;border-spacing:6px;width:100%;min-width:640px}
+.rv th{font:800 18px "Baloo 2";text-align:left;padding:4px 6px;white-space:nowrap}
+.rv td{vertical-align:middle}
+.ans{width:100%;display:flex;flex-direction:column;align-items:flex-start;text-align:left;padding:6px 10px;font-weight:800;border:3px solid transparent;line-height:1.15;min-height:52px}
+.ans small{font:800 13px Nunito;opacity:.85}
+.ans.ok{background:color-mix(in srgb,var(--green) 22%,var(--card));border-color:var(--green)}
+.ans.dup{background:color-mix(in srgb,var(--blue) 20%,var(--card));border-color:var(--blue)}
+.ans.rej,.ans.bad{background:color-mix(in srgb,var(--red) 16%,var(--card));border-color:var(--red);text-decoration:line-through}
+.ans.empty{background:var(--soft);color:var(--mute)}
+.ans:disabled{cursor:default;opacity:1}
+.fl{display:block;text-align:left;margin-top:10px;font:800 18px "Baloo 2"}
+.fl input{margin-top:2px;font-size:20px}
+@media(max-width:820px){.lob,.cwrap,.dam,.abj{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.two,.lopts{grid-template-columns:minmax(0,1fr)}.lane{grid-template-columns:110px minmax(0,1fr) 2.4em}.steps div span{display:none}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -202,7 +222,7 @@ header p{margin:0;font-weight:700;color:var(--mute)}
 <body>
 <div class="wrap">
   <header id="hdr">
-    <div class="brand"><div class="logo">🎪</div><div><h1>Pusat Permainan Ceria</h1><p>Main bersama, berfikir bersama · 5 hingga 10 tahun</p></div></div>
+    <div class="brand"><div class="logo">🎪</div><div><h1>Pusat Permainan</h1><p>Main bersama, berfikir bersama · 5 hingga 10 tahun</p></div></div>
     <div id="roomtag"></div>
   </header>
   <nav class="steps" id="steps"></nav>
@@ -426,7 +446,8 @@ const v3=()=>{const g=GAMES[H.game];
   <div class="games">${GAMES.map((x,i)=>`<button class="gc ${i===H.game?'sel':''}" data-g="${i}" style="--c:${x.c}"><div class="top"><span>${x.e}</span><em>${x.tag}</em></div><div class="bd"><h3>${x.name}</h3><p>${x.d}</p></div></button>`).join('')}</div>
   <div class="panel" style="margin-top:20px"><div class="ph" style="margin:0"><div><h2 style="font-size:30px">${g.e} ${g.name}</h2><p>${g.how}</p></div></div>
   ${g.opts.length?`<div class="opts">${g.opts.map(o=>`<div class="lbl" style="font-size:19px;margin:0">${o.l}</div><div class="seg" data-o="${o.k}">${o.c.map(([v,t])=>`<button class="${(H.gopt[g.id+o.k]??o.d)===v?'on':''}" data-v="${v}">${t}</button>`).join('')}</div>`).join('')}</div>`:''}
-  <div class="row end"><button class="btn" id="bk">← Kembali</button><button class="btn pri big" id="nx">${H.code?'Seterusnya':'Buka bilik dan papar kod QR'}</button></div></div>`;
+  ${g.extra?`<div class="opts">${g.extra()}</div>`:''}<div class="row end"><button class="btn" id="bk">← Kembali</button><button class="btn pri big" id="nx">${H.code?'Seterusnya':'Buka bilik dan papar kod QR'}</button></div></div>`;
+  g.bind?.();
   $$('[data-g]').forEach(b=>b.onclick=()=>{H.game=+b.dataset.g;save();v3()});
   $$('[data-o] button').forEach(b=>b.onclick=()=>{H.gopt[g.id+b.parentNode.dataset.o]=+b.dataset.v;save();$$(`[data-o="${b.parentNode.dataset.o}"] button`).forEach(x=>x.classList.toggle('on',x===b))});
   $('#bk').onclick=()=>go(2);
@@ -645,6 +666,58 @@ const gDam=o=>{const G={pos:new Map(),ph:'roll',die:0,msg:'',ask:null,turnNo:0};
     ${G.ask?`<div class="panel" style="box-shadow:none;border-width:2px;text-align:center"><div style="font:800 26px/1.15 'Baloo 2'">${esc(G.ask.q)}</div><div class="lopts" style="margin-bottom:0">${G.ask.o.map((x,i)=>`<div class="lo ${G.ask.res!=null&&i!==G.ask.a?'dim':''}" style="background:${OCOL[i]};font-size:20px;padding:10px 14px"><span>${SHP[i]}</span>${esc(x)}</div>`).join('')}</div><p class="meta">${G.ask.res==null?'Jawab di telefon':''}</p></div>`:'<p class="meta">Di kaki tangga: jawab betul untuk naik.<br>Di kepala ular: jawab betul untuk selamat.</p>'}</div></div>`;drawTok()};
   return G};
 
+
+/* ---------- Game: Roda Abjad ---------- */
+const CATS=['Nama','Haiwan','Negara','Buah/Sayur','Benda','Makanan','Warna','Pekerjaan','Tempat di Malaysia','Anggota badan','Kenderaan','Sukan','Bunga/Tumbuhan'];
+const CATDEF=['Nama','Haiwan','Negara','Buah/Sayur','Benda'];
+const LETTERS=[['A','B','C','D','E','F','G','H','I','J','K','L','M','N','O','P','R','S','T','U','W','Y'],'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('')];
+const normA=s=>String(s||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+const gAbjad=o=>{const L=LETTERS[o.lt]||LETTERS[0],G={r:0,n:o.n,S:o.t,cats:[...o.cats],used:[],letter:'',ph:'spin',rot:0,ans:new Map(),done:new Set(),rej:new Set(),rp:new Map(),t0:0,spinning:false};
+  const N=L.length,seg=360/N,WC=['#e63946','#1d4fd8','#2a9d55','#e9a800','#9b4dca','#0e8f8f','#e76f00','#d6336c'];
+  const wheel=()=>{let s='';L.forEach((l,i)=>{const a0=(-90+i*seg)*Math.PI/180,a1=(-90+(i+1)*seg)*Math.PI/180,am=(-90+(i+.5)*seg),u=G.used.includes(l);
+      s+=`<path d="M0 0 L${100*Math.cos(a0)} ${100*Math.sin(a0)} A100 100 0 0 1 ${100*Math.cos(a1)} ${100*Math.sin(a1)}Z" fill="${u?'#c9c9c9':WC[i%WC.length]}" stroke="#fff" stroke-width="1.2"/><text transform="rotate(${am+90}) translate(0 -80)" text-anchor="middle" dominant-baseline="middle" fill="#fff" style="font:800 15px 'Baloo 2',sans-serif">${l}</text>`});
+    return`<div class="wheel"><div class="wr" id="wr" style="transform:rotate(${G.rot}deg)"><svg viewBox="-104 -104 208 208">${s}<circle r="16" fill="#14213d"/><circle r="10" fill="#ffd23f"/></svg></div><div class="pin"></div></div>`};
+  const stat=(p,ci)=>{const v=(G.ans.get(p.id)||{})[ci]||'',k=normA(v);if(!k)return{v,s:'empty',pts:0};
+    if(G.rej.has(p.id+'|'+ci))return{v,s:'rej',pts:0};
+    if(!k.startsWith(G.letter)||k.length<2)return{v,s:'bad',pts:0};
+    const same=online().concat(H.pl.filter(x=>!x.on)).filter(q=>q.id!==p.id&&!G.rej.has(q.id+'|'+ci)&&normA((G.ans.get(q.id)||{})[ci])===k).length;
+    return{v,s:same?'dup':'ok',pts:same?100:200}};
+  const spin=()=>{if(G.spinning||G.ph!=='spin')return;const free=L.filter(l=>!G.used.includes(l));if(!free.length)G.used=[];
+    const pool=L.filter(l=>!G.used.includes(l)),l=pool[rnd(0,pool.length-1)],i=L.indexOf(l);
+    G.rot=Math.ceil(G.rot/360)*360+360*5+(360-(i+.5)*seg);G.spinning=true;G.letter=l;
+    const wr=$('#wr');if(wr)wr.style.transform=`rotate(${G.rot}deg)`;$('#spinb')&&($('#spinb').disabled=true);
+    let k=0;const tk=()=>{beep(400+(k%6)*60,.03);if(++k<28)setTimeout(tk,60+k*6)};tk();
+    tmo(()=>{G.spinning=false;G.used.push(l);G.r++;G.ph='ans';G.ans=new Map();G.done=new Set();G.rej=new Set();G.t0=Date.now();yay();syncAll();G.tv();runTimer(G.S,G.t0,toRev)},4300)};
+  const toRev=()=>{if(G.ph!=='ans')return;clearInterval(H.iv);G.ph='rev';syncAll();G.tv()};
+  const score=()=>{G.rp=new Map();H.pl.forEach(p=>{let t=0;G.cats.forEach((c,ci)=>t+=stat(p,ci).pts);G.rp.set(p.id,t);p.pts+=t});G.ph='score';fanfare();syncAll();G.tv();sb()};
+  G.start=()=>{G.tv()};
+  G.act=(p,d)=>{if(G.ph!=='ans'||d.r!==G.r||G.done.has(p.id))return;const a={};G.cats.forEach((c,ci)=>{a[ci]=String((d.a||{})[ci]||'').slice(0,30)});G.ans.set(p.id,a);
+    if(d.kind==='done'){G.done.add(p.id);sendV(p);G.tv();if(online().every(x=>G.done.has(x.id)))toRev()}};
+  G.left=()=>{if(G.ph==='ans'&&online().length&&online().every(x=>G.done.has(x.id)))toRev()};
+  G.view=p=>{if(G.ph==='spin')return{k:'wait',big:G.r?'Bersedia untuk pusingan seterusnya!':'Bersedia!',sub:'Cikgu akan memutar roda huruf.',id:'sp'+G.r};
+    if(G.ph==='ans')return G.done.has(p.id)?{k:'wait',big:'Jawapan dihantar!',sub:'Tunggu pemain lain.',id:'dn'+G.r}:{k:'form',r:G.r,id:'f'+G.r,letter:G.letter,cats:G.cats,left:G.S-(Date.now()-G.t0)/1000};
+    if(G.ph==='rev')return{k:'wait',big:'Cikgu sedang menyemak jawapan',sub:`Huruf ${G.letter}`,id:'rv'+G.r};
+    const pts=G.rp.get(p.id)||0;return{k:'result',ok:pts>0,big:`+${pts} mata`,sub:`Pusingan ${G.r} · huruf ${G.letter}`,id:'sc'+G.r}};
+  G.tv=()=>{const g=$('#gv');if(!g)return;const on=online();
+    if(G.ph==='spin'){g.innerHTML=`<div class="abj"><div>${wheel()}</div><div><p class="meta">Pusingan ${G.r+1}${G.n===99?'':` / ${G.n}`}</p><h3 style="font-size:30px;margin:6px 0 10px">Kategori pusingan ini</h3>
+      <div class="seg" id="rcats">${CATS.concat(G.cats.filter(c=>!CATS.includes(c))).map(c=>`<button class="${G.cats.includes(c)?'on':''}" data-rc="${esc(c)}">${esc(c)}</button>`).join('')}</div>
+      <p class="note">Tekan untuk tambah atau buang kategori (1 hingga 8). Setiap jawapan unik 200 mata, jawapan sama 100 mata.</p>
+      <button class="btn pri big" id="spinb" style="width:100%;min-height:80px;font-size:32px" ${G.spinning?'disabled':''}>🎡 Putar roda!</button></div></div>`;
+      $('#spinb').onclick=spin;$$('[data-rc]').forEach(b=>b.onclick=()=>{const c=b.dataset.rc;if(G.cats.includes(c)){if(G.cats.length>1)G.cats=G.cats.filter(x=>x!==c)}else if(G.cats.length<8)G.cats.push(c);G.tv()});return}
+    const badge=`<div class="lt pop">${G.letter}</div>`;
+    if(G.ph==='ans'){g.innerHTML=`<div class="abj"><div style="text-align:center">${badge}<p class="meta">Pusingan ${G.r}${G.n===99?'':` / ${G.n}`}</p></div><div>${timerHTML()}<h3 style="font-size:26px;margin:10px 0">Isi setiap kategori bermula dengan huruf <b>${G.letter}</b></h3>
+      <div class="chips">${G.cats.map(c=>`<span class="chip" style="font-size:20px">${esc(c)}</span>`).join('')}</div>
+      <p class="count" style="margin-top:16px">${G.done.size} / ${on.length} sudah siap</p><div class="chips">${on.map(p=>`<span class="chip ${G.done.has(p.id)?'':'off'}" style="--c:${pcol(p)}"><i>${p.a}</i>${esc(p.name)}${G.done.has(p.id)?' ✓':''}</span>`).join('')}</div>
+      <div class="row end"><button class="btn" id="stopa">Tamatkan masa</button></div></div></div>`;$('#stopa').onclick=toRev;return}
+    const ps=H.pl.filter(p=>p.on||G.ans.has(p.id));
+    const tbl=`<div class="scroll"><table class="rv"><thead><tr><th>Pemain</th>${G.cats.map(c=>`<th>${esc(c)}</th>`).join('')}${G.ph==='score'?'<th>Mata</th>':''}</tr></thead><tbody>${ps.map(p=>`<tr><td><span class="chip" style="--c:${pcol(p)}"><i>${p.a}</i>${esc(p.name)}</span></td>${G.cats.map((c,ci)=>{const s=stat(p,ci);return`<td><button class="ans ${s.s}" data-rj="${p.id}|${ci}" ${s.s==='empty'||s.s==='bad'||G.ph==='score'?'disabled':''}>${s.v?esc(s.v):'–'}<small>${s.pts}</small></button></td>`}).join('')}${G.ph==='score'?`<td><b style="font:800 22px 'Baloo 2'">+${G.rp.get(p.id)||0}</b></td>`:''}</tr>`).join('')}</tbody></table></div>`;
+    if(G.ph==='rev'){g.innerHTML=`<div class="row" style="justify-content:space-between;margin-bottom:10px">${badge.replace('lt pop','lt sm')}<p class="note" style="flex:1;margin:0 12px">Tekan jawapan yang tidak boleh diterima untuk membatalkannya (tekan sekali lagi untuk pulihkan). Hijau 200 mata, biru 100 mata (jawapan sama), merah 0.</p><button class="btn go big" id="okr">Sahkan markah ✓</button></div>${tbl}`;
+      $$('[data-rj]').forEach(b=>b.onclick=()=>{const k=b.dataset.rj;G.rej.has(k)?G.rej.delete(k):G.rej.add(k);G.tv()});$('#okr').onclick=score;return}
+    g.innerHTML=`<div class="row" style="justify-content:space-between;margin-bottom:10px">${badge.replace('lt pop','lt sm')}<h3 style="flex:1;font-size:28px;margin:0 12px">Markah pusingan ${G.r}</h3><div class="row">${G.r>=G.n||G.n===99?`<button class="btn go" id="more">${G.n===99?'Tamat dan lihat keputusan':'+ Tambah 1 pusingan'}</button>`:''}<button class="btn pri big" id="nr">${G.r<G.n?'Pusingan seterusnya ▶':'Lihat keputusan ▶'}</button></div></div>${tbl}`;
+    $('#more')&&($('#more').onclick=()=>{if(G.n===99)return endGame();G.n++;G.ph='spin';syncAll();G.tv()});
+    $('#nr').onclick=()=>{if(G.r>=G.n)return endGame();G.ph='spin';syncAll();G.tv()}};
+  return G};
+
 const GAMES=[
  {id:'kz',name:'Kuiz Pantas',e:'🔔',c:'#1d4fd8',tag:'Serentak',d:'Soalan di skrin, jawab di telefon. Betul dan cepat, mata lebih!',how:'Semua pemain menjawab serentak. Jawapan betul yang lebih pantas mendapat lebih banyak mata.',
   opts:[{k:'set',l:'Jenis soalan',d:0,c:SETS.map((s,i)=>[i,s[0]])},{k:'n',l:'Bilangan soalan',d:10,c:[[10,'10'],[15,'15'],[20,'20']]},{k:'t',l:'Masa setiap soalan',d:20,c:[[15,'15 saat'],[20,'20 saat'],[30,'30 saat']]}],make:gKuiz},
@@ -659,7 +732,14 @@ const GAMES=[
  {id:'mm',name:'Memori Haiwan',e:'🐅',c:'#2a9d55',tag:'Bergilir',d:'Ingat kedudukan kad dan cari pasangan haiwan.',how:'Pemain atau pasukan bergilir memilih 2 kad dari telefon. Jumpa pasangan, dapat mata dan main lagi.',
   opts:[{k:'pairs',l:'Tahap',d:8,c:[[6,'Mudah · 6 pasang'],[8,'Sederhana · 8 pasang'],[10,'Cabar · 10 pasang']]}],make:gMemori},
  {id:'du',name:'Dam Ular',e:'🐍',c:'#e76f00',tag:'Bergilir',d:'Baling dadu ke petak 100. Jawab soalan di tangga dan ular!',how:'Pemain atau pasukan bergilir membaling dadu dari telefon. Di kaki tangga dan kepala ular, jawab soalan untuk naik atau selamat.',
-  opts:[],make:gDam}];
+  opts:[],make:gDam},
+ {id:'ra',name:'Roda Abjad',e:'🎡',c:'#c2255c',tag:'Serentak',d:'Putar roda huruf dan isi setiap kategori: nama, haiwan, negara dan lain-lain.',how:'Roda memilih satu huruf. Pemain mengisi setiap kategori di telefon dengan perkataan bermula huruf itu. Jawapan unik 200 mata, jawapan sama 100 mata. Cikgu menyemak sebelum markah disahkan.',
+  opts:[{k:'t',l:'Masa menjawab setiap pusingan',d:90,c:[[60,'1 minit'],[90,'1.5 minit'],[120,'2 minit'],[180,'3 minit']]},{k:'n',l:'Bilangan pusingan',d:5,c:[[3,'3'],[5,'5'],[8,'8'],[10,'10'],[15,'15'],[20,'20'],[99,'Tanpa had']]},{k:'lt',l:'Huruf pada roda',d:0,c:[[0,'Huruf mudah (tanpa Q, V, X, Z)'],[1,'Semua A hingga Z']]}],
+  extra:()=>{const sel=H.gopt.raCats||CATDEF,cus=H.gopt.raCus||[];return`<div class="lbl" style="font-size:19px;margin:0">Kategori (pilih 1 hingga 8, boleh diubah sebelum setiap pusingan)</div><div class="seg">${CATS.concat(cus).map(c=>`<button class="${sel.includes(c)?'on':''}" data-cat="${esc(c)}">${esc(c)}</button>`).join('')}</div>
+   <form id="catf" class="row"><input id="catn" maxlength="20" placeholder="Tambah kategori sendiri, contoh: Permainan" style="flex:1;padding:8px 12px;border:3px solid var(--line);border-radius:12px;background:var(--card)"><button class="btn">+ Tambah</button></form>`},
+  bind:()=>{$$('[data-cat]').forEach(b=>b.onclick=()=>{let sel=[...(H.gopt.raCats||CATDEF)];const c=b.dataset.cat;if(sel.includes(c)){if(sel.length>1)sel=sel.filter(x=>x!==c)}else if(sel.length<8)sel.push(c);else toast('Maksimum 8 kategori');H.gopt.raCats=sel;save();v3()});
+   $('#catf').onsubmit=e=>{e.preventDefault();const c=$('#catn').value.trim().replace(/\s+/g,' ');if(!c)return;const cus=H.gopt.raCus||[];if(!CATS.includes(c)&&!cus.includes(c))cus.push(c);H.gopt.raCus=cus;const sel=[...(H.gopt.raCats||CATDEF)];if(!sel.includes(c)&&sel.length<8)sel.push(c);H.gopt.raCats=sel;save();v3()}},
+  make:o=>gAbjad({...o,cats:H.gopt.raCats||CATDEF})}];
 
 /* ================= PEMAIN (telefon) ================= */
 const player=code=>{
@@ -694,6 +774,7 @@ const player=code=>{
     else if(v.k==='button')body(`${top}<button class="btn pri" id="pb" style="width:100%;min-height:160px;font:800 40px 'Baloo 2';margin-top:14px">${esc(v.label)}</button>`),$('#pb').onclick=()=>{$('#pb').disabled=true;act({id:v.id})};
     else if(v.k==='grid')body(`${top}<div class="pgrid" style="grid-template-columns:repeat(${v.cols},minmax(0,1fr))">${Array.from({length:v.n},(_,i)=>`<button data-gi="${i}" ${v.closed.includes(i)?'':'disabled'}>${i+1}</button>`).join('')}</div>`),$$('[data-gi]').forEach(b=>b.onclick=()=>{b.disabled=true;act({i:+b.dataset.gi})});
     else if(v.k==='tiles')tiles();
+    else if(v.k==='form')form();
     else if(v.k==='clues')clues();
   };
   const tiles=()=>{const L=v.L,used=new Set(word);
@@ -704,6 +785,14 @@ const player=code=>{
     $$('[data-ti]').forEach(b=>b.onclick=()=>{word.push(+b.dataset.ti);beep(500+word.length*30,.06);if(!v.free&&word.length===v.len){act({id:v.id,w:word.map(i=>L[i]).join('')})}tiles()});
     $('#tdel').onclick=()=>{word.pop();tiles()};
     if(v.free){$('#tclr').onclick=()=>{word=[];tiles()};$('#tsend').onclick=()=>{if(word.length)act({id:v.id,w:word.map(i=>L[i]).join('')})}}};
+  let fa={},fr=-1,dt=0;
+  const form=()=>{if(fr!==v.r){fr=v.r;fa={}}const end=Date.now()+(v.left||0)*1000;
+    body(`<div class="row" style="justify-content:space-between"><div class="lt sm">${esc(v.letter)}</div><p class="note" style="margin:0;text-align:right">Mula dengan huruf <b>${esc(v.letter)}</b><br><span id="pt">${Math.ceil(v.left)}</span> saat lagi</p></div>
+    <form id="ff">${v.cats.map((c,i)=>`<label class="fl"><span>${esc(c)}</span><input data-fi="${i}" maxlength="30" autocomplete="off" autocapitalize="words" placeholder="${esc(v.letter)}..." value="${esc(fa[i]||'')}"></label>`).join('')}
+    <button class="btn go big" style="width:100%;margin-top:12px">Saya sudah siap ✓</button></form>`);
+    tick=setInterval(()=>{const t=$('#pt');if(t)t.textContent=Math.max(0,Math.ceil((end-Date.now())/1000))},250);
+    $$('[data-fi]').forEach(x=>x.oninput=()=>{fa[+x.dataset.fi]=x.value;clearTimeout(dt);dt=setTimeout(()=>act({kind:'draft',r:v.r,a:fa}),300)});
+    $('#ff').onsubmit=e=>{e.preventDefault();clearTimeout(dt);act({kind:'done',r:v.r,a:fa})}};
   const clues=()=>{const c=v.list.find(x=>x.i===selC&&!x.done),prev=$('#ci')?.value||'';
     body(`<p class="note" style="margin:0">Pilih petunjuk, kemudian taip jawapan</p>${v.list.map(x=>`<button class="pcl ${x.i===selC?'sel':''}" data-ci="${x.i}" ${x.done?'disabled':''}><b>${esc(x.l)}</b> · ${esc(x.c)} <small>(${x.n} huruf)</small></button>`).join('')}
     ${c?`<form id="cf" style="position:sticky;bottom:10px;background:var(--card);padding:8px 0"><input id="ci" maxlength="${c.n}" autocomplete="off" autocapitalize="characters" placeholder="${c.n} huruf" style="text-transform:uppercase"><button class="btn go big" style="width:100%;margin-top:8px">Hantar jawapan</button></form>`:''}`);
