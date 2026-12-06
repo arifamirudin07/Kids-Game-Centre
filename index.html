@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pusat Permainan Ceria</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a bright, noisy funfair for children 5 to 10, played together on one screen
+   IDEA a pesta ria with striped booths; each game is a booth, teams carry coloured flags
+   PICTURE the booths themselves with big characters, then each game fills the screen
+   COLOUR sunny yellow ground, Jalur Gemilang blue and red, white panels; night is deep blue
+   TYPE Baloo 2 for titles and numbers + Nunito for text
+   LAYOUT laptop: title and team flags across the top, 2x2 booths; phone: one column */
+:root{color-scheme:light dark;--bg:light-dark(#ffd23f,#0d1b3d);--ink:light-dark(#14213d,#f4f1e8);--card:light-dark(#ffffff,#18295a);--soft:light-dark(#fff3c4,#22356e);--blue:#1d4fd8;--red:#e63946;--line:light-dark(#14213d,#0a1330)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;min-height:100%}
+h1,h2,h3,.big{font-family:"Baloo 2",Nunito,sans-serif;line-height:1.05;letter-spacing:-.01em;margin:0}
+button{font:inherit;color:inherit;cursor:pointer;border:0;min-height:44px;border-radius:14px}
+button:focus-visible,input:focus-visible{outline:4px solid var(--blue);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:clamp(16px,3vw,36px) max(4vw,16px)}
+header{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:center;justify-content:space-between}
+header h1{font-size:clamp(32px,5vw,52px)}
+header p{margin:2px 0 0;font-weight:700}
+.teams{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.flag{display:flex;align-items:center;gap:8px;background:var(--card);border:3px solid var(--line);border-radius:16px;padding:6px 12px 6px 6px;font-weight:800}
+.flag i{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;color:#fff;font-style:normal;font-family:"Baloo 2";font-size:18px}
+.flag b{font-family:"Baloo 2";font-size:22px}
+.btn{background:var(--card);border:3px solid var(--line);padding:6px 16px;font-weight:800;box-shadow:0 4px 0 var(--line)}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--line)}
+.btn.pri{background:var(--red);color:#fff}
+.booths{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(16px,2.5vw,28px);margin-top:26px}
+.booth{background:var(--card);border:3px solid var(--line);border-radius:22px;overflow:hidden;text-align:left;padding:0;display:flex;flex-direction:column;box-shadow:0 8px 0 var(--line);transition:transform .15s}
+.booth:hover{transform:translateY(-4px)}
+.awn{height:30px;background:repeating-linear-gradient(90deg,var(--c) 0 36px,#fff 36px 72px);border-bottom:3px solid var(--line);box-shadow:inset 0 -8px 0 rgb(0 0 0/.12)}
+.bin{display:flex;gap:16px;align-items:center;padding:14px 20px 22px}
+.char{font-size:clamp(54px,8vw,84px);line-height:1;width:1.35em;height:1.35em;display:grid;place-items:center;border-radius:50%;background:color-mix(in srgb,var(--c) 22%,var(--card));flex:none}
+.booth h2{font-size:clamp(26px,3vw,34px)}
+.booth p{margin:4px 0 8px}
+.tag{display:inline-block;background:var(--soft);border-radius:999px;padding:2px 10px;font-size:14px;font-weight:800;margin:0 4px 4px 0}
+.note{margin-top:28px;font-size:15px;font-weight:700}
+#game{display:none;margin-top:22px}
+.top{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:16px}
+.top h2{font-size:clamp(28px,4vw,40px);flex:1}
+.panel{background:var(--card);border:3px solid var(--line);border-radius:20px;padding:16px}
+.lanes{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}
+.lane{border-top:14px solid var(--c);text-align:center}
+.lane h3{font-size:24px}
+.bar{height:14px;background:var(--soft);border-radius:9px;overflow:hidden;margin:8px 0}
+.bar span{display:block;height:100%;background:var(--c);transition:width .3s}
+.q{font-family:"Baloo 2";font-size:clamp(40px,6vw,60px);margin:8px 0;white-space:nowrap}
+.opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.opt{background:var(--soft);font-family:"Baloo 2";font-size:30px;font-weight:800;border:3px solid var(--line);min-height:64px}
+.opt:disabled{opacity:.45;cursor:default}
+.shake{animation:sh .4s}
+@keyframes sh{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;max-width:640px;margin:0 auto}
+.card{aspect-ratio:1;background:var(--blue);border:3px solid var(--line);border-radius:16px;font-size:clamp(30px,7vw,54px);display:grid;place-items:center;align-content:center;padding:4px;color:#fff}
+.card.up{background:var(--card);color:var(--ink)}
+.card.done{background:color-mix(in srgb,#2a9d55 25%,var(--card));color:var(--ink)}
+.card small{display:block;font-size:clamp(11px,1.8vw,15px);font-weight:800;line-height:1.1}
+.turn{text-align:center;font-weight:800;font-size:20px;margin-bottom:12px}
+.turn b{padding:2px 12px;border-radius:10px;color:#fff}
+.quiz{text-align:center}
+.quiz .qt{font-family:"Baloo 2";font-size:clamp(26px,4vw,40px);margin:6px 0 16px;text-wrap:balance}
+.qopts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;max-width:720px;margin:0 auto}
+.qopts .opt{font-size:clamp(20px,3vw,26px)}
+.opt.ok{background:#2a9d55;color:#fff}
+.opt.no{background:var(--red);color:#fff}
+.buzz{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));margin-top:16px}
+.buzz button{background:var(--c);color:#fff;font-family:"Baloo 2";font-size:24px;min-height:84px;border:3px solid var(--line);box-shadow:0 6px 0 var(--line)}
+.buzz button:disabled{opacity:.45}
+.pic{font-size:clamp(80px,14vw,130px);line-height:1.1}
+.slots{display:flex;justify-content:center;flex-wrap:wrap;gap:6px;margin:10px 0 18px}
+.slots span{width:clamp(38px,8vw,56px);height:clamp(46px,9vw,64px);border-bottom:5px solid var(--line);font-family:"Baloo 2";font-size:clamp(28px,5vw,42px);display:grid;place-items:center}
+.tiles{display:flex;justify-content:center;flex-wrap:wrap;gap:8px}
+.tiles button{width:clamp(46px,9vw,64px);height:clamp(46px,9vw,64px);background:#fff;color:#14213d;border:3px solid var(--line);font-family:"Baloo 2";font-size:clamp(26px,4vw,36px);box-shadow:0 4px 0 var(--line)}
+.tiles button:disabled{visibility:hidden}
+.levels{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:12px}
+.over{position:fixed;inset:0;background:rgb(10 19 48/.6);display:none;place-items:center;padding:16px;z-index:9}
+.over .panel{max-width:440px;width:100%;text-align:center}
+.over h2{font-size:clamp(32px,6vw,46px)}
+.trow{display:flex;gap:8px;margin:8px 0;align-items:center}
+.trow input{flex:1;font:inherit;font-size:16px;padding:8px 10px;border:3px solid var(--line);border-radius:12px;background:var(--soft);color:var(--ink)}
+.trow i{width:24px;height:24px;border-radius:7px;flex:none}
+.booth.wide{grid-column:1/-1}
+.cwrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:14px;align-items:start}
+.cw{display:grid;gap:3px;margin:0 auto}
+.cw>div{aspect-ratio:1}
+.cc{position:relative;background:#fff;color:#14213d;border:2px solid var(--line);border-radius:6px;display:grid;place-items:center;font-family:"Baloo 2";font-weight:800;font-size:clamp(14px,3vw,26px)}
+.cc i{position:absolute;top:1px;left:3px;font:800 clamp(9px,1.4vw,12px)/1 Nunito,sans-serif;font-style:normal}
+.cc.on{outline:3px solid var(--blue);outline-offset:-1px;background:#fff3c4}
+.cwrap h3{font-size:22px;margin:8px 0 4px}
+.clue{display:block;width:100%;text-align:left;background:var(--soft);margin:5px 0;padding:6px 10px;font-size:16px;border:2px solid transparent;border-radius:10px}
+.clue.sel{border-color:var(--blue)}
+.clue.done{opacity:.5;text-decoration:line-through}
+.ans{display:flex;gap:8px;margin-top:12px}
+.ans input{flex:1;font:800 20px "Baloo 2",sans-serif;text-transform:uppercase;padding:8px 12px;border:3px solid var(--line);border-radius:12px;background:var(--soft);color:var(--ink)}
+.hid{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:6px 0 4px}
+.hid span{background:var(--soft);border-radius:8px;padding:2px 10px;font-family:"Baloo 2";font-weight:800;letter-spacing:.12em;font-size:18px}
+.dam{display:grid;grid-template-columns:minmax(0,600px) minmax(0,1fr);gap:16px;align-items:start}
+.board{position:relative;aspect-ratio:1;border:4px solid var(--line);border-radius:14px;overflow:hidden}
+.sqs{display:grid;grid-template-columns:repeat(10,1fr);height:100%}
+.sq{background:#fff7d6;color:#14213d;font-size:clamp(9px,1.4vw,13px);font-weight:800;padding:1px 4px}
+.sq.b{background:#ffe08a}
+.board svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.tk{position:absolute;width:6.4%;aspect-ratio:1;border-radius:50%;border:2px solid #fff;box-shadow:0 2px 0 #14213d;transform:translate(-50%,-50%);color:#fff;font:800 clamp(10px,1.6vw,15px)/1 "Baloo 2";display:grid;place-items:center;transition:left .15s,top .15s}
+.die{font-size:72px;line-height:1}
+@media(max-width:820px){.cwrap,.dam{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:640px){.booths{grid-template-columns:minmax(0,1fr)}.grid4{gap:6px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div><h1>Pusat Permainan Ceria</h1><p>Main bersama, berfikir bersama. Untuk kanak-kanak 5 hingga 10 tahun.</p></div>
+    <div class="teams" id="teams"></div>
+  </header>
+  <main id="hub">
+    <div class="booths" id="booths"></div>
+    <p class="note">Setiap pasukan yang menang satu permainan mendapat 3 bintang. Bintang disimpan dalam pelayar ini sahaja.</p>
+  </main>
+  <main id="game"></main>
+</div>
+<div class="over" id="over"><div class="panel" id="overIn"></div></div>
+<script>
+{
+const COLS=['#e63946','#1d4fd8','#2a9d55','#9b4dca'];
+const DEF=[{n:'Harimau',s:0},{n:'Penyu',s:0}];
+let teams;
+try{teams=JSON.parse(localStorage.getItem('pc-teams'))}catch(e){}
+if(!Array.isArray(teams)||!teams.length)teams=DEF.map(t=>({...t}));
+const hot=window.claude?.hot;
+if(hot?.data?.teams)teams=hot.data.teams;
+hot?.snapshot?.(()=>({teams}));
+const $=s=>document.querySelector(s);
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+let actx;
+const beep=(f,d=.12)=>{try{actx=actx||new AudioContext();const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=f;o.type='triangle';g.gain.value=.15;g.gain.exponentialRampToValueAtTime(.001,actx.currentTime+d);o.connect(g).connect(actx.destination);o.start();o.stop(actx.currentTime+d)}catch(e){}};
+const yay=()=>{beep(660);setTimeout(()=>beep(880),110)};
+const oops=()=>beep(180,.25);
+const save=()=>{try{localStorage.setItem('pc-teams',JSON.stringify(teams))}catch(e){}};
+const drawTeams=()=>{
+  $('#teams').innerHTML=teams.map((t,i)=>`<div class="flag"><i style="background:${COLS[i]}">${i+1}</i>${esc(t.n)} <b>${t.s}★</b></div>`).join('')+'<button class="btn" id="edit">Ubah pasukan</button>';
+  $('#edit').onclick=editTeams;
+};
+const showOver=html=>{$('#overIn').innerHTML=html;$('#over').style.display='grid'};
+const hideOver=()=>{$('#over').style.display='none'};
+const editTeams=()=>{
+  const n=teams.length;
+  showOver(`<h2>Pasukan</h2><p>2 hingga 4 pasukan. Taip nama pasukan.</p>${[0,1,2,3].map(i=>`<div class="trow"><i style="background:${COLS[i]}"></i><input id="tn${i}" maxlength="14" placeholder="Pasukan ${i+1}" value="${i<n?esc(teams[i].n):''}"></div>`).join('')}
+  <p style="font-size:14px">Kosongkan nama untuk buang pasukan 3 atau 4.</p>
+  <div class="levels"><button class="btn" id="zero">Kosongkan bintang</button><button class="btn pri" id="ok">Simpan</button></div>`);
+  $('#ok').onclick=()=>{
+    const nt=[];
+    [0,1,2,3].forEach(i=>{const v=$('#tn'+i).value.trim();if(v||i<2)nt.push({n:v||('Pasukan '+(i+1)),s:teams[i]?.s||0})});
+    teams=nt;save();drawTeams();hideOver();if(cur)cur.start();
+  };
+  $('#zero').onclick=()=>{teams.forEach(t=>t.s=0);save();drawTeams()};
+};
+let cur=null,timers=[];
+const later=(f,ms)=>timers.push(setTimeout(f,ms));
+const clearT=()=>{timers.forEach(clearTimeout);timers=[]};
+const finish=(pts,label)=>{
+  const max=Math.max(...pts),win=pts.map((p,i)=>p===max?i:-1).filter(i=>i>=0);
+  win.forEach(i=>teams[i].s+=3);save();drawTeams();
+  [523,659,784,1047].forEach((f,k)=>setTimeout(()=>beep(f,.2),k*140));
+  showOver(`<div class="pic">🏆</div><h2>${win.length>1?'Seri!':'Tahniah!'}</h2><p style="font-size:20px;font-weight:800">${win.map(i=>`<span style="color:${COLS[i]}">${esc(teams[i].n)}</span>`).join(' dan ')} menang ${esc(label)} dan dapat 3★</p>
+  <p>${teams.map((t,i)=>`${esc(t.n)}: ${pts[i]}`).join(' · ')}</p>
+  <div class="levels"><button class="btn" id="home">Kembali ke pusat</button><button class="btn pri" id="again">Main lagi</button></div>`);
+  $('#home').onclick=()=>{hideOver();goHub()};
+  $('#again').onclick=()=>{hideOver();cur.start()};
+};
+const shell=(title,body)=>{
+  $('#game').innerHTML=`<div class="top"><button class="btn" id="back">← Pusat</button><h2>${title}</h2></div>${body}`;
+  $('#back').onclick=goHub;
+};
+
+/* ---------- 1. Lumba Kira ---------- */
+const LV=[['Mudah','Tambah hingga 10',()=>{const a=rnd(0,5),b=rnd(0,5);return[`${a} + ${b}`,a+b]}],
+['Sederhana','Tambah dan tolak hingga 20',()=>{if(Math.random()<.5){const a=rnd(2,12),b=rnd(1,8);return[`${a} + ${b}`,a+b]}const a=rnd(6,20),b=rnd(1,a);return[`${a} − ${b}`,a-b]}],
+['Cabar','Sifir 2 hingga 6',()=>{const a=rnd(2,6),b=rnd(1,10);return[`${a} × ${b}`,a*b]}]];
+const kira={name:'Lumba Kira',start(){
+  clearT();
+  shell('Lumba Kira',`<div class="panel" style="text-align:center"><p style="font-weight:800;font-size:20px">Semua pasukan main serentak. Pasukan pertama jawab 10 soalan betul menang!</p><div class="levels">${LV.map((l,i)=>`<button class="btn" data-l="${i}"><b>${l[0]}</b><br><small>${l[1]}</small></button>`).join('')}</div></div>`);
+  document.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>this.play(+b.dataset.l));
+},play(lv){
+  const G=LV[lv][2],st=teams.map(()=>({p:0,q:null,lock:false}));let over=false;
+  const mk=i=>{const[t,a]=G();const o=new Set([a]);while(o.size<3){const d=a+rnd(-3,3);if(d>=0)o.add(d)}st[i].q={t,a,o:shuf([...o])}};
+  st.forEach((_,i)=>mk(i));
+  shell('Lumba Kira · '+LV[lv][0],`<div class="lanes">${teams.map((t,i)=>`<div class="panel lane" id="ln${i}" style="--c:${COLS[i]}"></div>`).join('')}</div>`);
+  const draw=i=>{const s=st[i],t=teams[i];$('#ln'+i).innerHTML=`<h3>${esc(t.n)}</h3><div class="bar"><span style="width:${s.p*10}%"></span></div><b>${s.p} / 10</b><div class="q">${s.q.t} = ?</div><div class="opts">${s.q.o.map(v=>`<button class="opt" data-v="${v}" ${s.lock?'disabled':''}>${v}</button>`).join('')}</div>`;
+    $('#ln'+i).querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(over||s.lock)return;
+      if(+b.dataset.v===s.q.a){s.p++;beep(520+s.p*40);if(s.p>=10){over=true;draw(i);return finish(st.map(x=>x.p),'Lumba Kira')}mk(i);draw(i)}
+      else{oops();s.lock=true;draw(i);$('#ln'+i).classList.add('shake');later(()=>{s.lock=false;$('#ln'+i)?.classList.remove('shake');draw(i)},1000)}})};
+  st.forEach((_,i)=>draw(i));
+}};
+
+/* ---------- 3. Kuiz Tekan Pantas ---------- */
+const kuiz={name:'Kuiz Tekan Pantas',start(){
+  clearT();
+  const set=shuf(QS).slice(0,10),pts=teams.map(()=>0);let k=0,who=-1,out=[],opts=[],state='buzz';
+  shell('Kuiz Tekan Pantas',`<div class="panel quiz" id="qz"></div><div class="buzz" id="bz"></div>`);
+  const next=()=>{if(k>=set.length)return finish(pts,'Kuiz Tekan Pantas');opts=shuf(set[k][1]);who=-1;out=[];state='buzz';draw()};
+  const draw=()=>{const[q,ans]=set[k];
+    $('#qz').innerHTML=`<b>Soalan ${k+1} / ${set.length}</b><div class="qt">${esc(q)}</div><div class="qopts">${opts.map((o,i)=>`<button class="opt" data-o="${i}" ${state!=='answer'?'disabled':''}>${esc(o)}</button>`).join('')}</div>
+    <p style="font-weight:800;margin:14px 0 0">${state==='buzz'?(out.length?'Pasukan lain, tekan untuk jawab!':'Tekan butang pasukan anda dahulu, kemudian pilih jawapan.'):state==='answer'?`<span style="color:${COLS[who]}">${esc(teams[who].n)}</span>, pilih jawapan!`:''}</p>`;
+    $('#bz').innerHTML=teams.map((t,i)=>`<button style="--c:${COLS[i]}" data-b="${i}" ${state!=='buzz'||out.includes(i)?'disabled':''}>${esc(t.n)}<br><small>${pts[i]} mata</small></button>`).join('');
+    document.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{if(state!=='buzz')return;who=+b.dataset.b;state='answer';beep(300,.2);draw()});
+    document.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{if(state!=='answer')return;const pick=opts[+b.dataset.o];state='wait';
+      if(pick===ans[0]){pts[who]++;yay();b.classList.add('ok');later(()=>{k++;next()},1300)}
+      else{oops();b.classList.add('no');out.push(who);
+        if(out.length>=teams.length){later(()=>{state='show';draw();document.querySelectorAll('[data-o]').forEach(x=>{if(opts[+x.dataset.o]===ans[0])x.classList.add('ok')});later(()=>{k++;next()},1800)},700)}
+        else later(()=>{state='buzz';draw()},900)}
+      document.querySelectorAll('[data-o]').forEach(x=>x.disabled=true)});
+  };
+  next();
+}};
+
+/* ---------- 4. Eja Gambar ---------- */
+const eja={name:'Eja Gambar',start(){
+  clearT();
+  const rounds=teams.length*3,list=shuf(WORDS).slice(0,rounds),pts=teams.map(()=>0);let r=0,got=0,tiles,lock=false;
+  shell('Eja Gambar',`<div class="panel quiz" id="ej"></div>`);
+  const load=()=>{if(r>=rounds)return finish(pts,'Eja Gambar');got=0;lock=false;const w=list[r][1];let s;do{s=shuf(w.split(''))}while(s.join('')===w&&w.length>2);tiles=s.map(l=>({l,used:false}));draw()};
+  const draw=()=>{const[e,w]=list[r],t=r%teams.length;
+    $('#ej').innerHTML=`<div class="turn">Giliran <b style="background:${COLS[t]}">${esc(teams[t].n)}</b> · Pusingan ${r+1} / ${rounds}</div><div class="pic">${e}</div>
+    <div class="slots">${w.split('').map((l,i)=>`<span>${i<got?l:''}</span>`).join('')}</div>
+    <div class="tiles" id="tl">${tiles.map((x,i)=>`<button data-t="${i}" ${x.used?'disabled':''}>${x.l}</button>`).join('')}</div>
+    <p style="margin:14px 0 0;font-weight:700">${teams.map((x,i)=>`${esc(x.n)}: ${pts[i]}`).join(' · ')}</p>`;
+    document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{if(lock)return;const x=tiles[+b.dataset.t];
+      if(x.l===w[got]){x.used=true;got++;beep(500+got*30);if(got===w.length){lock=true;pts[t]++;yay();draw();later(()=>{r++;load()},1200)}else draw()}
+      else{oops();b.classList.add('shake');later(()=>b.classList.remove('shake'),400)}});
+  };
+  load();
+}};
+
+/* ---------- BANK SOALAN ---------- */
+/* Kuiz: jawapan betul sentiasa di tempat pertama; susunan dikocok semasa main */
+const QS=[
+['Apakah ibu negara Malaysia?',['Kuala Lumpur','Ipoh','Melaka','Kuching']],
+['Di manakah pusat pentadbiran kerajaan Malaysia?',['Putrajaya','Shah Alam','Johor Bahru','Seremban']],
+['Apakah bunga kebangsaan Malaysia?',['Bunga raya','Bunga mawar','Bunga matahari','Bunga orkid']],
+['Berapakah bilangan negeri di Malaysia?',['13','10','12','14']],
+['Apakah nama bendera Malaysia?',['Jalur Gemilang','Sang Saka','Bintang Biru','Merah Putih']],
+['Bilakah Hari Kebangsaan Malaysia?',['31 Ogos','1 Januari','16 September','25 Disember']],
+['Bilakah Hari Malaysia disambut?',['16 September','31 Ogos','1 Mei','1 Januari']],
+['Gunung manakah paling tinggi di Malaysia?',['Gunung Kinabalu','Gunung Ledang','Gunung Tahan','Gunung Jerai']],
+['Berapakah jalur merah dan putih pada Jalur Gemilang?',['14','10','13','7']],
+['Apakah nama lagu kebangsaan Malaysia?',['Negaraku','Tanggal 31','Jalur Gemilang','Rasa Sayang']],
+['Apakah haiwan kebangsaan Malaysia?',['Harimau Malaya','Gajah','Orang utan','Penyu']],
+['Apakah mata wang Malaysia?',['Ringgit','Rupiah','Dolar','Baht']],
+['Berapakah sen dalam RM1?',['100','10','50','1000']],
+['Apakah bahasa kebangsaan Malaysia?',['Bahasa Melayu','Bahasa Inggeris','Bahasa Arab','Bahasa Jepun']],
+['Sungai manakah paling panjang di Malaysia?',['Sungai Rajang','Sungai Klang','Sungai Muar','Sungai Gombak']],
+['Negeri manakah paling besar di Malaysia?',['Sarawak','Perlis','Melaka','Selangor']],
+['Negeri manakah paling utara di Semenanjung Malaysia?',['Perlis','Johor','Melaka','Pahang']],
+['Negeri manakah terletak di Pulau Borneo?',['Sabah','Johor','Kedah','Perlis']],
+['Apakah ibu negeri Sarawak?',['Kuching','Kota Kinabalu','Miri','Ipoh']],
+['Apakah ibu negeri Sabah?',['Kota Kinabalu','Kuching','Sandakan','Alor Setar']],
+['Apakah ibu negeri Perak?',['Ipoh','Taiping','Kuantan','Seremban']],
+['Apakah ibu negeri Kelantan?',['Kota Bharu','Kuala Terengganu','Kangar','Kuantan']],
+['Sarawak juga dikenali sebagai Bumi ...?',['Kenyalang','Bayu','Harimau','Merdeka']],
+['Sabah digelar Negeri di Bawah ...?',['Bayu','Awan','Bulan','Pelangi']],
+['Buah apakah digelar raja buah?',['Durian','Rambutan','Pisang','Nanas']],
+['Apakah nama bangunan berkembar terkenal di Kuala Lumpur?',['Menara Berkembar Petronas','Menara Kembar Merdeka','Istana Budaya','Stadium Bukit Jalil']],
+['Layang-layang tradisional Melayu dipanggil ...?',['Wau','Gasing','Congkak','Batu seremban']],
+['Makanan berbalut anyaman daun kelapa ketika Hari Raya ialah ...?',['Ketupat','Nasi lemak','Roti canai','Satay']],
+['Berapakah kaki labah-labah?',['8','6','4','10']],
+['Berapakah kaki seekor serangga?',['6','8','4','2']],
+['Haiwan apakah paling besar di dunia?',['Paus biru','Gajah','Zirafah','Jerung']],
+['Burung manakah tidak boleh terbang?',['Penguin','Helang','Merpati','Pipit']],
+['Haiwan manakah membawa anaknya dalam kantung?',['Kanggaru','Kucing','Gajah','Arnab']],
+['Ikan bernafas menggunakan ...?',['Insang','Paru-paru','Hidung','Sirip']],
+['Anak katak dipanggil ...?',['Berudu','Anak ayam','Beluncas','Larva lebah']],
+['Rama-rama berasal daripada apa?',['Ulat beluncas','Ikan','Burung','Berudu']],
+['Lebah menghasilkan apa?',['Madu','Susu','Telur','Sutera']],
+['Haiwan manakah bertelur?',['Ayam','Kucing','Lembu','Kambing']],
+['Panda suka makan ...?',['Buluh','Ikan','Daging','Rumput laut']],
+['Matahari terbit dari arah mana?',['Timur','Barat','Utara','Selatan']],
+['Planet manakah tempat kita tinggal?',['Bumi','Marikh','Zuhal','Musytari']],
+['Planet manakah paling besar?',['Musytari','Bumi','Marikh','Utarid']],
+['Planet manakah dikenali sebagai planet merah?',['Marikh','Zuhal','Bumi','Neptun']],
+['Bulan mengelilingi ...?',['Bumi','Marikh','Bintang','Awan']],
+['Matahari ialah sejenis ...?',['Bintang','Planet','Bulan','Awan']],
+['Berapakah warna pelangi?',['7','5','6','10']],
+['Biru dicampur kuning menjadi warna apa?',['Hijau','Ungu','Jingga','Merah']],
+['Merah dicampur kuning menjadi warna apa?',['Jingga','Hijau','Ungu','Biru']],
+['Merah dicampur biru menjadi warna apa?',['Ungu','Hijau','Jingga','Kuning']],
+['Air yang dibekukan menjadi apa?',['Ais','Wap','Pasir','Garam']],
+['Apakah yang berlaku kepada ais apabila panas?',['Cair','Membeku','Menjadi batu','Membesar']],
+['Magnet boleh menarik ...?',['Paku besi','Kertas','Kayu','Getah pemadam']],
+['Tumbuhan memerlukan apa untuk membuat makanan?',['Cahaya matahari','Gula-gula','Batu','Plastik']],
+['Tumbuhan menyerap air melalui ...?',['Akar','Bunga','Buah','Daun kering']],
+['Organ manakah kita gunakan untuk bernafas?',['Paru-paru','Perut','Lutut','Telinga']],
+['Organ manakah mengepam darah?',['Jantung','Paru-paru','Perut','Otak']],
+['Kita berfikir menggunakan ...?',['Otak','Jantung','Siku','Rambut']],
+['Berapakah deria manusia?',['5','3','4','7']],
+['Berapakah kali sehari kita patut menggosok gigi?',['2','1','5','0']],
+['Lampu isyarat merah bermaksud ...?',['Berhenti','Jalan','Laju','Pusing']],
+['Apa yang kita ucapkan apabila menerima hadiah?',['Terima kasih','Selamat tinggal','Maaf','Selamat malam']],
+['Sampah plastik patut dibuang ke dalam ...?',['Tong kitar semula','Sungai','Longkang','Laut']],
+['Berapakah hari dalam seminggu?',['7','5','6','10']],
+['Berapakah bulan dalam setahun?',['12','10','7','24']],
+['Berapakah jam dalam sehari?',['24','12','60','10']],
+['Berapakah minit dalam satu jam?',['60','100','30','24']],
+['Berapakah sisi sebuah segi tiga?',['3','4','5','6']],
+['Berapakah sisi sebuah segi empat sama?',['4','3','5','6']],
+['Berapakah jumlah 5 tambah 7?',['12','11','13','14']],
+['Berapakah 10 tolak 4?',['6','5','7','14']],
+['Berapakah 3 darab 4?',['12','7','10','14']],
+['Separuh daripada 10 ialah ...?',['5','2','4','20']],
+['Haiwan apakah digelar kapal padang pasir?',['Unta','Kuda','Gajah','Kambing']],
+['Hari selepas Isnin ialah ...?',['Selasa','Ahad','Rabu','Jumaat']]];
+
+/* Memori: emoji, nama */
+const ANIM=[['🐅','Harimau Malaya'],['🐘','Gajah'],['🦧','Orang utan'],['🐢','Penyu'],['🐊','Buaya'],['🦌','Rusa'],['🐒','Monyet'],['🦜','Burung kakak tua'],['🐍','Ular'],['🦋','Rama-rama'],['🐟','Ikan'],['🐓','Ayam'],['🦇','Kelawar'],['🐝','Lebah'],['🐜','Semut'],['🐄','Lembu'],['🐐','Kambing'],['🦀','Ketam'],['🐙','Sotong kurita'],['🐸','Katak'],['🦆','Itik'],['🐇','Arnab'],['🦁','Singa'],['🐬','Ikan lumba-lumba']];
+
+/* Eja Gambar */
+const WORDS=[['🐱','KUCING'],['🐟','IKAN'],['⚽','BOLA'],['🍎','EPAL'],['🌙','BULAN'],['🏠','RUMAH'],['🚗','KERETA'],['🍌','PISANG'],['📖','BUKU'],['🌸','BUNGA'],['🐔','AYAM'],['🐘','GAJAH'],['🚢','KAPAL'],['⭐','BINTANG'],['🌳','POKOK'],['🥛','SUSU'],['🦆','ITIK'],['☀️','MATAHARI'],['🐶','ANJING'],['🐴','KUDA'],['🐄','LEMBU'],['🐰','ARNAB'],['🦁','SINGA'],['🐍','ULAR'],['🐸','KATAK'],['🐜','SEMUT'],['🐝','LEBAH'],['🧢','TOPI'],['👟','KASUT'],['👕','BAJU'],['⌚','JAM'],['☂️','PAYUNG'],['✏️','PENSEL'],['🚌','BAS'],['🚲','BASIKAL'],['🌧️','HUJAN'],['☁️','AWAN'],['🔥','API'],['🍞','ROTI'],['🍚','NASI'],['🥚','TELUR'],['🎂','KEK'],['🎈','BELON'],['🎁','HADIAH'],['🔑','KUNCI'],['🚪','PINTU'],['📱','TELEFON'],['🐭','TIKUS'],['🐢','PENYU'],['🐦','BURUNG'],['🌽','JAGUNG'],['🍉','TEMBIKAI'],['🍇','ANGGUR'],['🍍','NANAS'],['🌈','PELANGI'],['🦷','GIGI'],['👁️','MATA'],['✋','TANGAN']];
+
+/* Silang Kata: jawapan, petunjuk */
+const CW=[['KUCING','🐱 Haiwan peliharaan yang mengiau'],['IKAN','🐟 Hidup dalam air dan bernafas dengan insang'],['BULAN','🌙 Bersinar di langit pada waktu malam'],['MATAHARI','☀️ Bintang yang menerangi siang hari'],['GAJAH','🐘 Haiwan besar yang mempunyai belalai'],['BUKU','📖 Kita membacanya di sekolah'],['GURU','👩‍🏫 Orang yang mengajar murid'],['SEKOLAH','🏫 Tempat murid belajar'],['HUJAN','🌧️ Air yang turun dari awan'],['PELANGI','🌈 Tujuh warna di langit selepas hujan'],['DURIAN','Raja buah yang berduri'],['PISANG','🍌 Buah panjang berwarna kuning'],['NASI','🍚 Makanan ruji rakyat Malaysia'],['SUSU','🥛 Minuman putih daripada lembu'],['MERAH','🍓 Warna buah strawberi'],['HIJAU','🍃 Warna daun'],['BIRU','Warna langit pada siang hari'],['KUNING','Warna pisang yang masak'],['LIMA','✋ Bilangan jari pada sebelah tangan'],['TUJUH','Bilangan hari dalam seminggu'],['TIGA','🔺 Bilangan sisi segi tiga'],['SEMUT','🐜 Serangga kecil yang suka gula'],['LEBAH','🐝 Serangga yang menghasilkan madu'],['KATAK','🐸 Haiwan yang melompat dan berbunyi kuak-kuak'],['ULAR','🐍 Haiwan panjang yang tidak berkaki'],['PENYU','🐢 Bertelur di pantai dan bercangkerang keras'],['SINGA','🦁 Digelar raja rimba'],['BUNGA','🌸 Ada kelopak dan dihinggapi lebah'],['POKOK','🌳 Tumbuhan besar yang ada batang dan dahan'],['LAUT','🌊 Air masin yang sangat luas'],['PANTAI','🏖️ Kawasan berpasir di tepi laut'],['GUNUNG','⛰️ Kinabalu ialah sebuah ...'],['KERETA','🚗 Kenderaan beroda empat'],['KAPAL','🚢 Kenderaan besar yang belayar di laut'],['MATA','👀 Kita melihat dengan ...'],['TELINGA','👂 Kita mendengar dengan ...'],['HIDUNG','👃 Kita menghidu bau dengan ...'],['GIGI','🦷 Gosok ... dua kali sehari'],['TANGAN','✍️ Kita menulis menggunakan ...'],['KAKI','🦶 Kita berjalan menggunakan ...'],['EPAL','🍎 Buah merah yang rangup'],['BINTANG','⭐ Berkelip-kelip di langit malam'],['AWAN','☁️ Putih dan gebu di langit'],['RUMAH','🏠 Tempat kita tinggal bersama keluarga'],['AYAM','🐓 Haiwan yang berkokok pada waktu pagi'],['JAM','⌚ Alat untuk melihat waktu'],['PAYUNG','☂️ Dibawa ketika hujan supaya tidak basah'],['KASUT','👟 Dipakai pada kaki'],['TOPI','🧢 Dipakai di kepala supaya tidak panas'],['RINGGIT','Mata wang Malaysia'],['DUA','Satu tambah satu']];
+
+/* Susun Huruf: kamus perkataan yang diterima */
+const DICT=`ABU ADA ADIK AIR AJAR AKAR AKU ALAT ALU AMAN ANAK ANGIN ANGKA API APA ARAH ARANG ASAP ASAL ATAP ATAS AYAH AYAM BADAN BAHU BAJU BAKAR BAKUL BALAI BALIK BAN BANTAL BARU BATU BAU BAWA BEG BELI BENANG BERAS BESI BIJI BILIK BINTANG BIRU BOLA BUAH BUAT BUKU BULAN BULU BUMI BUNGA BURUNG BUTANG CAHAYA CAKAP CANTIK CARI CAT CAWAN CERITA CUCI CUTI DADU DAGING DAHAN DALAM DAN DARAT DARI DATANG DAUN DEPAN DUA DUIT DUNIA DURIAN EKOR EMAK EMAS EMPAT ENAM EPAL GAJAH GAM GARAM GAMBAR GELAS GIGI GULA GUNUNG GURU HARI HATI HIDUNG HIJAU HITAM HUJAN HUTAN IBU IKAN IKAT INI ITIK ITU JALAN JAM JAMBATAN JARI JARUM JATUH JUAL JUMPA KABUS KACA KAIN KAKI KAKAK KAMI KAMU KANAN KAPAL KATA KATAK KAYU KEBUN KEDAI KELAS KERETA KERING KIRI KITA KOTAK KUCING KUDA KUNCI KUNING LABU LAGU LAIN LALU LAMA LANGIT LANTAI LARI LAUT LEBAH LIMA LIMAU MAIN MAKAN MALAM MANA MANIS MATA MATAHARI MEJA MERAH MINUM MULUT MURID NAMA NASI NANAS NIAT NAIK PADI PAGI PAKU PANAS PANDAI PANJANG PANTAI PASIR PAYUNG PELANGI PENSEL PERAHU PINTU PISANG POKOK PUTIH RAJA RAMAI RAMBUT RATA RIMBA RODA RUMAH RUMPUT SAKIT SAMA SAMPAN SATU SAWAH SAYA SAYUR SEKOLAH SELUAR SEMUT SIANG SIKU SINGA SUKA SUNGAI SURAT SUSU TAHU TAMAN TANAH TANGAN TANGGA TANAM TALI TAPAK TARI TAHUN TELUR TEMAN TIGA TIKAR TIKUS TINGGI TOPI TUA TUBUH TUJUH TULIS TUNGGU UBI UDANG ULAR UMUR UNTA UNTUK UBAT UTARA MATI TAMAT SINAR SAKU TAKUT TUGAS KUTU BUKA BUKIT RAKIT TIKAM INTAN RANTAI SANTAI TANI TAKSI SAUH LAUK LUKA SUKAN KASUT KUAT ANTARA RANTAU TAPAI BATIK BAIK NAKAL KAWAN AWAN WANG`.split(' ');
+const RACKS=['MATAHARI','BAKULAN','KASUTAN','JAMBATAN','SAMPAN','RAKITAN','BUKUMATA','KAPALTERBANG','PERMAINAN','BUKITAN','TAMBAKAU','BINTANG','PANTAI'];
+const canMake=(w,r)=>{const c={};for(const l of r)c[l]=(c[l]||0)+1;for(const l of w){if(!c[l])return false;c[l]--}return true};
+
+/* Soalan campuran untuk Dam Ular */
+const mixQ=()=>{if(Math.random()<.5){const[t,a]=LV[rnd(0,1)][2]();const o=new Set([a]);while(o.size<3){const d=a+rnd(-3,3);if(d>=0)o.add(d)}return{q:`${t} = ?`,a:String(a),o:shuf([...o].map(String))}}
+  const[q,ans]=QS[rnd(0,QS.length-1)];return{q,a:ans[0],o:shuf(ans)}};
+
+/* ---------- 2. Memori Haiwan ---------- */
+const memori={name:'Memori Haiwan',start(){
+  clearT();
+  shell('Memori Haiwan',`<div class="panel" style="text-align:center"><p style="font-weight:800;font-size:20px">Pasukan bergilir membuka 2 kad. Jumpa pasangan, dapat mata dan main lagi!</p><div class="levels">${[[6,'Mudah'],[8,'Sederhana'],[10,'Cabar']].map(([n,l])=>`<button class="btn" data-m="${n}"><b>${l}</b><br><small>${n} pasang kad</small></button>`).join('')}</div></div>`);
+  document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>this.play(+b.dataset.m));
+},play(np){
+  const deck=shuf(shuf(ANIM).slice(0,np).flatMap(a=>[a,a])).map(a=>({e:a[0],n:a[1],up:false,done:false}));
+  const pts=teams.map(()=>0);let turn=0,open=[],busy=false;
+  shell('Memori Haiwan',`<div class="turn" id="turn"></div><div class="grid4" id="cards" style="grid-template-columns:repeat(${np===10?5:4},minmax(0,1fr));max-width:${np===10?760:640}px"></div><p class="turn" id="pts" style="margin-top:14px;font-size:17px"></p>`);
+  const draw=()=>{
+    $('#turn').innerHTML=`Giliran <b style="background:${COLS[turn]}">${esc(teams[turn].n)}</b>: buka 2 kad yang sama`;
+    $('#pts').textContent=teams.map((t,i)=>`${t.n}: ${pts[i]} pasang`).join('   ·   ');
+    $('#cards').innerHTML=deck.map((c,i)=>`<button class="card ${c.done?'done':c.up?'up':''}" data-i="${i}" aria-label="${c.up||c.done?esc(c.n):'Kad tertutup'}">${c.up||c.done?`${c.e}<small>${esc(c.n)}</small>`:'?'}</button>`).join('');
+    document.querySelectorAll('.card').forEach(b=>b.onclick=()=>flip(+b.dataset.i));
+  };
+  const flip=i=>{const c=deck[i];if(busy||c.up||c.done)return;c.up=true;open.push(c);beep(440);draw();
+    if(open.length<2)return;
+    const[a,b]=open;open=[];
+    if(a.e===b.e){a.done=b.done=true;pts[turn]++;yay();draw();if(deck.every(c=>c.done))later(()=>finish(pts,'Memori Haiwan'),500)}
+    else{busy=true;later(()=>{a.up=b.up=false;busy=false;turn=(turn+1)%teams.length;draw()},1100)}};
+  draw();
+}};
+
+/* ---------- 5. Teka Silang Kata ---------- */
+const genCW=n=>{
+  let best=null;
+  for(let t=0;t<80;t++){
+    const pool=shuf(CW).slice(0,26),g=new Map(),pl=[],K=(r,c)=>r+','+c;
+    const fit=(w,r,c,d)=>{const dr=d,dc=1-d;let hit=0;
+      if(g.has(K(r-dr,c-dc))||g.has(K(r+dr*w.length,c+dc*w.length)))return -1;
+      for(let i=0;i<w.length;i++){const rr=r+dr*i,cc=c+dc*i,v=g.get(K(rr,cc));
+        if(v){if(v!==w[i])return -1;hit++}
+        else if(g.has(K(rr+dc,cc+dr))||g.has(K(rr-dc,cc-dr)))return -1}
+      return hit};
+    const put=(w,cl,r,c,d)=>{for(let i=0;i<w.length;i++)g.set(K(r+d*i,c+(1-d)*i),w[i]);pl.push({w,cl,r,c,d})};
+    put(pool[0][0],pool[0][1],0,0,0);
+    for(const[w,cl]of pool.slice(1)){if(pl.length>=n)break;
+      let b=null;
+      for(const[k,v]of g){const[r0,c0]=k.split(',').map(Number);
+        for(let i=0;i<w.length;i++)if(w[i]===v)for(const d of[0,1]){const r=r0-d*i,c=c0-(1-d)*i,h=fit(w,r,c,d);if(h>0&&(!b||h>b.h||(h===b.h&&Math.random()<.3)))b={r,c,d,h}}}
+      if(b)put(w,cl,b.r,b.c,b.d)}
+    const rs=[...g.keys()].map(k=>k.split(',').map(Number)),r0=Math.min(...rs.map(x=>x[0])),c0=Math.min(...rs.map(x=>x[1]));
+    const H=Math.max(...rs.map(x=>x[0]))-r0+1,W=Math.max(...rs.map(x=>x[1]))-c0+1;
+    if(W>12||H>12)continue;
+    const cand={pl:pl.map(p=>({...p,r:p.r-r0,c:p.c-c0})),W,H};
+    if(!best||cand.pl.length>best.pl.length)best=cand;
+    if(pl.length>=n)break;
+  }
+  const starts=[...new Set(best.pl.map(p=>p.r*100+p.c))].sort((a,b)=>a-b);
+  best.pl.forEach(p=>{p.num=starts.indexOf(p.r*100+p.c)+1;p.solved=-1});
+  best.pl.sort((a,b)=>a.d-b.d||a.num-b.num);
+  return best};
+const silang={name:'Teka Silang Kata',start(){
+  clearT();
+  const P=genCW(teams.length>2?8:7),pts=teams.map(()=>0);let turn=0,sel=0;
+  shell('Teka Silang Kata',`<div class="cwrap"><div class="panel"><div class="cw" id="cw" style="grid-template-columns:repeat(${P.W},minmax(0,1fr));max-width:${P.W*52}px"></div></div><div class="panel"><div class="turn" id="turn"></div><div id="clues"></div><form class="ans" id="ansf"><input id="ans" autocomplete="off" autocapitalize="characters" placeholder="Taip jawapan"><button class="btn pri">Semak</button></form><p class="turn" id="msg" style="font-size:16px;min-height:1.5em"></p></div></div>`);
+  const draw=()=>{
+    const cell={};P.pl.forEach((p,i)=>{for(let k=0;k<p.w.length;k++){const key=(p.r+p.d*k)+','+(p.c+(1-p.d)*k);const o=cell[key]||(cell[key]={l:'',on:false,col:null});if(p.solved>=0){o.l=p.w[k];o.col=o.col||COLS[p.solved]}if(i===sel)o.on=true;if(k===0)o.n=p.num}});
+    let h='';for(let r=0;r<P.H;r++)for(let c=0;c<P.W;c++){const o=cell[r+','+c];h+=o?`<div class="cc ${o.on?'on':''}" style="${o.col?`background:color-mix(in srgb,${o.col} 22%,#fff)`:''}">${o.n?`<i>${o.n}</i>`:''}${o.l}</div>`:'<div></div>'}
+    $('#cw').innerHTML=h;
+    $('#turn').innerHTML=`Giliran <b style="background:${COLS[turn]}">${esc(teams[turn].n)}</b>: pilih petunjuk, taip jawapan`;
+    $('#clues').innerHTML=[0,1].map(d=>`<h3>${d?'Menegak':'Mendatar'}</h3>`+P.pl.map((p,i)=>p.d!==d?'':`<button class="clue ${i===sel?'sel':''} ${p.solved>=0?'done':''}" data-c="${i}"><b>${p.num}</b> ${esc(p.cl)} <small>(${p.w.length} huruf)</small></button>`).join('')).join('')+`<p style="font-weight:700;margin:8px 0 0">${teams.map((t,i)=>`${esc(t.n)}: ${pts[i]}`).join(' · ')}</p>`;
+    document.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{if(P.pl[+b.dataset.c].solved>=0)return;sel=+b.dataset.c;draw();$('#ans').focus()});
+  };
+  const nextSel=()=>{const i=P.pl.findIndex(p=>p.solved<0);sel=i<0?0:i};
+  $('#ansf').onsubmit=e=>{e.preventDefault();const p=P.pl[sel],v=$('#ans').value.trim().toUpperCase().replace(/\s+/g,'');if(!v||p.solved>=0)return;$('#ans').value='';
+    if(v===p.w){p.solved=turn;pts[turn]+=1;yay();$('#msg').textContent=`Betul! ${p.w}`;if(P.pl.every(x=>x.solved>=0)){draw();return later(()=>finish(pts,'Teka Silang Kata'),700)}nextSel()}
+    else{oops();$('#msg').textContent='Belum tepat. Giliran pasukan seterusnya.'}
+    turn=(turn+1)%teams.length;draw()};
+  nextSel();draw();
+}};
+
+/* ---------- 6. Susun Huruf ---------- */
+const susun={name:'Susun Huruf',start(){
+  clearT();
+  const rack=RACKS[rnd(0,RACKS.length-1)],targets=DICT.filter(w=>w.length>=3&&canMake(w,rack)).sort((a,b)=>a.length-b.length||a.localeCompare(b));
+  let tiles=shuf(rack.split('')).map(l=>({l,u:false})),word=[],turn=0,msg='';const found={},pts=teams.map(()=>0);
+  shell('Susun Huruf',`<div class="panel quiz" id="sh"></div>`);
+  const draw=()=>{
+    $('#sh').innerHTML=`<div class="turn">Giliran <b style="background:${COLS[turn]}">${esc(teams[turn].n)}</b>: bina satu perkataan daripada huruf di bawah</div>
+    <div class="hid">${targets.map(w=>`<span style="${found[w]!==undefined?`background:${COLS[found[w]]};color:#fff`:''}">${found[w]!==undefined?w:w.replace(/./g,'·')}</span>`).join('')}</div>
+    <div class="slots">${word.length?word.map(i=>`<span>${tiles[i].l}</span>`).join(''):'<span></span>'}</div>
+    <div class="tiles">${tiles.map((x,i)=>`<button data-t="${i}" ${x.u?'disabled':''}>${x.l}</button>`).join('')}</div>
+    <div class="levels"><button class="btn" id="kocok">Kocok</button><button class="btn" id="padam">Padam</button><button class="btn pri" id="hantar">Hantar</button><button class="btn" id="lepas">Lepas giliran</button><button class="btn" id="tamat">Tamat</button></div>
+    <p class="turn" style="font-size:16px;margin:12px 0 0">${esc(msg)}</p>
+    <p style="font-weight:700;margin:4px 0 0">${teams.map((t,i)=>`${esc(t.n)}: ${pts[i]}`).join(' · ')} · Ditemui ${Object.keys(found).length} / ${targets.length}</p>`;
+    document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{tiles[+b.dataset.t].u=true;word.push(+b.dataset.t);beep(500+word.length*30,.08);draw()});
+    $('#padam').onclick=()=>{const i=word.pop();if(i!==undefined)tiles[i].u=false;draw()};
+    $('#kocok').onclick=()=>{tiles.forEach(t=>t.u=false);word=[];tiles=shuf(tiles);draw()};
+    $('#lepas').onclick=()=>{clear();msg='Giliran dilepaskan.';turn=(turn+1)%teams.length;draw()};
+    $('#tamat').onclick=()=>finish(pts,'Susun Huruf');
+    $('#hantar').onclick=()=>{const w=word.map(i=>tiles[i].l).join('');if(!w)return;
+      if(found[w]!==undefined){oops();msg=`${w} sudah dijumpai. Cuba lagi!`;clear();return draw()}
+      if(targets.includes(w)){found[w]=turn;pts[turn]+=w.length;yay();msg=`Hebat! ${w} = ${w.length} mata`}
+      else{oops();msg=`${w} tiada dalam senarai. Giliran pasukan seterusnya.`}
+      clear();turn=(turn+1)%teams.length;draw();
+      if(Object.keys(found).length===targets.length)later(()=>finish(pts,'Susun Huruf'),700)};
+  };
+  const clear=()=>{tiles.forEach(t=>t.u=false);word=[]};
+  draw();
+}};
+
+/* ---------- 7. Dam Ular ---------- */
+const LAD={3:22,8:30,28:55,36:44,51:72,58:77,71:92,80:99},SNK={17:4,33:12,47:26,62:19,64:43,87:24,95:75,98:79};
+const xy=n=>{const r=Math.floor((n-1)/10),k=(n-1)%10,c=r%2?9-k:k;return[c*10+5,(9-r)*10+5]};
+const DIE=['⚀','⚁','⚂','⚃','⚄','⚅'];
+const dam={name:'Dam Ular',start(){
+  clearT();
+  const pos=teams.map(()=>1);let turn=0,busy=false,die=0,msg='Tekan "Baling dadu" untuk mula.',ask=null;
+  let cells='';for(let r=9;r>=0;r--)for(let c=0;c<10;c++){const n=r*10+(r%2?10-c:c+1);cells+=`<div class="sq ${(r+c)%2?'b':''}">${n}</div>`}
+  let art='';
+  for(const[a,b]of Object.entries(LAD)){const[x1,y1]=xy(+a),[x2,y2]=xy(b),dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy),px=-dy/L*1.8,py=dx/L*1.8;
+    art+=`<g stroke="#8a5a2b" stroke-width="1" stroke-linecap="round"><line x1="${x1+px}" y1="${y1+py}" x2="${x2+px}" y2="${y2+py}"/><line x1="${x1-px}" y1="${y1-py}" x2="${x2-px}" y2="${y2-py}"/>`;
+    for(let t=.08;t<1;t+=4/L)art+=`<line x1="${x1+dx*t+px}" y1="${y1+dy*t+py}" x2="${x1+dx*t-px}" y2="${y1+dy*t-py}"/>`;art+='</g>'}
+  Object.entries(SNK).forEach(([a,b],i)=>{const[x1,y1]=xy(+a),[x2,y2]=xy(b),mx=(x1+x2)/2,my=(y1+y2)/2,w=i%2?7:-7,col=['#2a9d55','#9b4dca','#e76f00','#0e8f8f'][i%4];
+    art+=`<path d="M${x1} ${y1} C${mx+w} ${y1+(y2-y1)*.25},${mx-w} ${y1+(y2-y1)*.75},${x2} ${y2}" fill="none" stroke="${col}" stroke-width="2.4" stroke-linecap="round" opacity=".9"/><circle cx="${x1}" cy="${y1}" r="2.3" fill="${col}"/><circle cx="${x1-.8}" cy="${y1-.6}" r=".5" fill="#fff"/><circle cx="${x1+.8}" cy="${y1-.6}" r=".5" fill="#fff"/>`});
+  shell('Dam Ular',`<div class="dam"><div class="board"><div class="sqs">${cells}</div><svg viewBox="0 0 100 100" aria-hidden="true">${art}</svg><div id="tok"></div></div><div class="panel quiz" id="side"></div></div>`);
+  const drawTok=()=>{$('#tok').innerHTML=pos.map((p,i)=>{const[x,y]=xy(p);return`<span class="tk" style="left:${x+(i%2?2:-2)}%;top:${y+(i>1?2:-2)}%;background:${COLS[i]}">${i+1}</span>`}).join('')};
+  const drawSide=()=>{
+    $('#side').innerHTML=`<div class="turn">Giliran <b style="background:${COLS[turn]}">${esc(teams[turn].n)}</b></div><div class="die">${DIE[die]}</div><p style="font-weight:800;min-height:3em">${esc(msg)}</p>`+
+    (ask?`<div class="qt" style="font-size:clamp(22px,3vw,30px)">${esc(ask.q)}</div><div class="qopts">${ask.o.map((o,i)=>`<button class="opt" data-a="${i}">${esc(o)}</button>`).join('')}</div>`:`<button class="btn pri" id="roll" ${busy?'disabled':''} style="font-size:22px;padding:10px 26px">Baling dadu</button>`)+
+    `<p style="margin:14px 0 0;font-weight:700">${teams.map((t,i)=>`<span style="color:${COLS[i]}">●</span> ${esc(t.n)}: petak ${pos[i]}`).join('<br>')}</p><p style="font-size:14px;margin:10px 0 0">Di kaki tangga: jawab betul untuk naik. Di kepala ular: jawab betul untuk selamat.</p>`;
+    $('#roll')&&($('#roll').onclick=roll);
+    document.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>answer(b));
+  };
+  const endTurn=()=>{if(pos[turn]===100){drawTok();return later(()=>finish(pos,'Dam Ular'),600)}turn=(turn+1)%teams.length;busy=false;drawSide()};
+  const roll=()=>{if(busy)return;busy=true;msg='';let k=0;
+    const spin=()=>{die=rnd(0,5);beep(300+k*40,.05);drawSide();if(++k<8)later(spin,70);else move(die+1)};spin()};
+  const move=s=>{let steps=s,dir=1;msg=`${teams[turn].n} dapat ${s}.`;
+    const step=()=>{if(pos[turn]+dir>100)dir=-1;pos[turn]+=dir;beep(600,.04);drawTok();if(--steps>0)return later(step,180);land()};later(step,200)};
+  const land=()=>{const p=pos[turn];
+    if(LAD[p]){ask={...mixQ(),kind:'lad'};msg=`Tangga! Jawab betul untuk naik ke petak ${LAD[p]}.`;return drawSide()}
+    if(SNK[p]){ask={...mixQ(),kind:'snk'};msg=`Ular! Jawab betul supaya tidak turun ke petak ${SNK[p]}.`;return drawSide()}
+    endTurn()};
+  const answer=b=>{const p=pos[turn],ok=ask.o[+b.dataset.a]===ask.a;
+    document.querySelectorAll('[data-a]').forEach(x=>{x.disabled=true;if(ask.o[+x.dataset.a]===ask.a)x.classList.add('ok')});
+    if(!ok)b.classList.add('no');
+    if(ask.kind==='lad'){if(ok){pos[turn]=LAD[p];yay();msg='Betul! Naik tangga.'}else{oops();msg='Belum tepat. Kekal di sini.'}}
+    else{if(ok){yay();msg='Betul! Selamat daripada ular.'}else{oops();pos[turn]=SNK[p];msg='Alamak, turun ikut ular!'}}
+    later(()=>{ask=null;drawTok();endTurn()},1300)};
+  drawTok();drawSide();
+}};
+
+const GAMES=[
+ {g:dam,c:'#e76f00',e:'🐍',d:'Baling dadu dan berlumba ke petak 100. Di kaki tangga dan kepala ular, jawab soalan untuk naik atau selamat!',t:['Papan','Bergilir','Matematik & pengetahuan'],w:1},
+ {g:kira,c:'#e63946',e:'🏎️',d:'Semua pasukan menjawab soalan kira serentak. Siapa sampai 10 dahulu?',t:['Matematik','Serentak','3 tahap']},
+ {g:memori,c:'#1d4fd8',e:'🐅',d:'Cari pasangan kad haiwan dan kenali namanya.',t:['Ingatan','Bergilir','3 tahap']},
+ {g:kuiz,c:'#2a9d55',e:'🔔',d:'Tekan butang pasukan paling pantas, kemudian jawab soalan pengetahuan am.',t:['Pengetahuan','Tekan pantas','Malaysia & sains']},
+ {g:eja,c:'#9b4dca',e:'🔤',d:'Lihat gambar dan susun huruf untuk mengeja perkataan Bahasa Melayu.',t:['Bahasa','Bergilir','Ejaan']},
+ {g:silang,c:'#0e8f8f',e:'🧩',d:'Teka jawapan daripada petunjuk dan isi petak silang kata bersama-sama.',t:['Bahasa','Bergilir','Teka-teki']},
+ {g:susun,c:'#d6336c',e:'🅰️',d:'Bina seberapa banyak perkataan daripada huruf yang diberi. Perkataan panjang, mata lebih!',t:['Perbendaharaan kata','Bergilir','Ejaan']}];
+$('#booths').innerHTML=GAMES.map((x,i)=>`<button class="booth ${x.w?'wide':''}" data-g="${i}" style="--c:${x.c}"><div class="awn"></div><div class="bin"><div class="char">${x.e}</div><div><h2>${x.g.name}</h2><p>${x.d}</p>${x.t.map(s=>`<span class="tag">${s}</span>`).join('')}</div></div></button>`).join('');
+document.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{cur=GAMES[+b.dataset.g].g;$('#hub').style.display='none';$('#game').style.display='block';cur.start();scrollTo(0,0)});
+function goHub(){clearT();cur=null;$('#game').style.display='none';$('#game').innerHTML='';$('#hub').style.display='block'}
+drawTeams();
+}
+</script>
+</body>
+</html>
